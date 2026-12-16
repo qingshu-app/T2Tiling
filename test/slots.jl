@@ -1,4 +1,4 @@
-# Check the mixed-radix indexing used in Proposition 7.1.
+# Check the mixed-radix indexing used in Proposition 6.1.
 # This is a serial audit of the indexing, not a circuit implementation.
 # It uses no functions from the decision code.
 function factor_by_trial(m::Int)
