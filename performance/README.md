@@ -1,12 +1,15 @@
 # Reproducing the measurements
 
-From the folder containing `tile.jl` run
+[T2Tiling](../README.md) · [中文测速说明](README_zh.md) · [Table 1 rows](paper-rows.tex)
+
+To check the archived data for Table 1 and the indexing in Proposition 6.1, run the first command from the directory containing `tile.jl`. Use the second command for a fresh run of the full suite.
 
 ```sh
+julia --startup-file=no --threads=4,0 reproduce.jl --check
 julia --startup-file=no --threads=4,0 reproduce.jl new-run
 ```
 
-Choose a directory that does not exist. To time just one workload, run `benchmark_large.jl my-run` or `benchmark_big.jl my-run` with the same Julia flags. Each refuses to replace its own CSVs. The short `benchmark.jl` example prints its results to standard output. `reproduce.jl --check` checks the enclosed files in a temporary directory without timing new calls.
+For a fresh run, choose a directory that does not exist. To time just one workload, run `benchmark_large.jl my-run` or `benchmark_big.jl my-run` with the same Julia flags. Each refuses to replace its own CSVs. The short `benchmark.jl` example prints its results to standard output. `reproduce.jl --check` checks the enclosed files in a temporary directory without timing new calls.
 
 ## Measurement protocol
 
@@ -14,7 +17,7 @@ The recorded run used Apple M4, 16 GiB, 64-bit Julia 1.13.5 on Darwin, four defa
 
 Each large or wide case starts with two untimed warm-ups per mode. Each measured round randomizes the order of the four combinations of sorted or pre-shuffled input and serial or auto scheduling. `time_ns` brackets the complete `check_tiling` call, including input copying, sorting if needed, merging equal entries, normalization, all stages reached and result construction. Ordinary GC within a call remains in the timing. Process startup, compilation warm-up, data generation, pre-shuffling, verification, I/O and complement enumeration are outside it.
 
-Every median in the paper is computed from individual calls pooled within a mode and case. The nearest rank for quartile k is ceil(kn/4). For a fixed input repeated calls measure runtime variation. These samples are not independent draws from a population of all tiles.
+The table reports medians of individual decision calls pooled within each mode and case. The separate membership measurements use batch averages. The nearest rank for quartile k is ceil(kn/4). For a fixed input repeated calls measure runtime variation. These samples are not independent draws from a population of all tiles.
 
 ## Machine integers
 
@@ -33,11 +36,23 @@ There are 20 cases, 80 timing groups and 3,808 calls. The script uses Xoshiro wi
 
 For H = 2^b with b in {100,500,1000,2000}, use [0,29] and its translate by cH. All 60 integers are distinct and the gcd is 1. The case c=15 tiles with period 30H. For c=1, T1 holds and the sum at order 6H equals 180. The paper labels b=2000 with `wide+` and `wide-`. Shuffle seed 20261215 + 100b + c is followed by the next seed for scheduling.
 
-The four decision modes contribute 672 records. The other 252 records measure three operations only for c=15. `scan_p2` and `filter_p2` time the two searches at p=2 in isolation with reusable buffers. `membership` times 1,000 alternating calls on 15(H−2) and 15H with a precomputed result. Divide batch nanoseconds by batch size before converting to milliseconds. The manual gives per-query microseconds. Each group has 21 timed repetitions. The timings illustrate these inputs and do not establish an asymptotic speedup.
+The four decision modes contribute 672 records. The other 252 records measure three operations only for c=15. `scan_p2` and `filter_p2` time the two searches at p=2 in isolation with reusable buffers. `membership` times 1,000 alternating calls on 15(H−2) and 15H with a precomputed result. Divide batch nanoseconds by batch size before converting to milliseconds. The paper reports the median batch average in microseconds per query. Each group has 21 timed repetitions. The timings illustrate these inputs and do not establish an asymptotic speedup.
+
+For the isolated searches, both routines in `benchmark_big.jl` receive the same sorted `BigInt` input. The `filter_p2` measurements call `screened_levels!`, which uses `trailing_zeros` and the stopping rule. The `scan_p2` measurements call `scan_levels!`, which recomputes remainders level by level until the stopping rule applies. Neither measures the incremental scan in the paper's bit analysis. The decision timings in the table include the full `check_tiling` call.
+
+### Reading the `wide+` measurements in Section 7.3
+
+The input consists of two blocks of 30 integers separated by a translation of 15 × 2^2000. The CSV column `b` is the exponent called *h* in the paper. The five candidate levels for p = 2 are 1, 3, 4, 5 and 2001.
+
+| CSV mode | What was timed | Median reported in the paper |
+| --- | --- | ---: |
+| `sorted_auto` | Complete decision on sorted input | 0.1536 ms |
+| `filter_p2` | Search at p = 2 with candidate screening | 0.044 ms |
+| `scan_p2` | Search at p = 2 with direct remainders at consecutive levels | 9.51 ms |
+| `membership` | One query, averaged within each batch of 1,000 | 0.68 µs |
 
 ## Cross-checks
 
 [Statistics and index audit](verification.txt) · [Paper rows](paper-rows.tex) · [Basic timings](basic_run.txt)
 
-The small example uses m·i² + i with three warm-ups and 21 calls per mode. `verify_results.jl` independently recomputes every group count, stage and quartile from the two raw CSVs and emits the table body. `test/slots.jl` uses synthetic marked exponents 1,3,…,2e−1. It compares mixed-radix decoding against direct factor-by-factor expansion on 4,101 cardinalities. It checks the indexing rule of Proposition 7.1, independently of the program's scheduler.
-
+The small example uses m·i² + i with three warm-ups and 21 calls per mode. `verify_results.jl` independently recomputes every group count, stage and quartile from the two raw CSVs and emits the table body. `test/slots.jl` uses synthetic marked exponents 1,3,…,2e−1. It compares mixed-radix decoding against direct factor-by-factor expansion on 4,101 cardinalities. It checks the indexing rule of Proposition 6.1, independently of the program's scheduler.
