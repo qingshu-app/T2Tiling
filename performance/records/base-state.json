@@ -1,0 +1,112 @@
+{
+  "schema_version": "managed-job/v2",
+  "job_id": "06d00d56f77c4299a67702b9335b29f4",
+  "status": "complete",
+  "pid": 12004,
+  "manager_identity": {
+    "pid": 11998,
+    "birth": "1797303323:935537"
+  },
+  "execution_environment": {
+    "host": "local",
+    "system": "Darwin",
+    "boot": "",
+    "wsl_distribution": ""
+  },
+  "started_at_utc": "2026-12-15T02:55:24.014845+00:00",
+  "resource_envelope": {
+    "detected_memory_capacity_bytes": 17179869184,
+    "soft_memory_limit_bytes": 2415919104,
+    "soft_memory_limit_source": "explicit_gib",
+    "hard_memory_limit_bytes": 3489660928,
+    "hard_memory_limit_source": "explicit_gib",
+    "system_reserve_bytes": null,
+    "checkpoint_headroom_bytes": null,
+    "metric": "aggregate_process_rss",
+    "initial_memory_observation": {
+      "physical_memory_bytes": 17179869184,
+      "effective_memory_bytes": 17179869184,
+      "available_memory_bytes": 5272928256,
+      "swap_free_bytes": null,
+      "source": "macos_free_plus_inactive_estimate",
+      "platform_limits": []
+    },
+    "filesystem_capacity_bytes": 245107195904,
+    "minimum_free_disk_bytes": 3221225472,
+    "minimum_free_disk_source": "explicit_gib"
+  },
+  "cpu_allocation": {
+    "logical_cpu_threads": 10,
+    "allocatable_cpu_threads": 10,
+    "sources": [
+      "os.cpu_count"
+    ],
+    "cpu_budget": 4,
+    "backend_cpu_capacity": 10,
+    "planned_workers": 1,
+    "threads_per_worker": 4,
+    "blas_threads": 1,
+    "selection_policy": "caller_selected",
+    "launch_thread_environment": {
+      "JULIA_NUM_THREADS": "4",
+      "OMP_NUM_THREADS": "4",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "BLIS_NUM_THREADS": "1",
+      "VECLIB_MAXIMUM_THREADS": "1"
+    }
+  },
+  "process_registry": [
+    {
+      "pid": 12004,
+      "ppid": 11998,
+      "pgid": 12004,
+      "session": 12004,
+      "birth": "1797303324:15645",
+      "rss_bytes": 24444928,
+      "alive": false
+    },
+    {
+      "pid": 12006,
+      "ppid": 12004,
+      "pgid": 12004,
+      "session": 12004,
+      "birth": "1797303324:47008",
+      "rss_bytes": 357941248,
+      "alive": false
+    }
+  ],
+  "root_identity": {
+    "pid": 12004,
+    "birth": "1797303324:15645"
+  },
+  "peak_rss_bytes": 382386176,
+  "soft_memory_crossed": false,
+  "stop_reason": "",
+  "cleanup_complete": true,
+  "log_file": "performance/basic_run.txt",
+  "control_file": "base-state.json.control.json",
+  "cooperative_control": false,
+  "command_sha256": "76a142e3a79d5894c4997b953dff698377be007958df8b0618cd26bb48eef734",
+  "session_id": 12004,
+  "measurement_scope": "posix_session_and_observed_descendants",
+  "updated_at_utc": "2026-12-15T02:55:26.102693+00:00",
+  "elapsed_seconds": 2.088,
+  "rss_bytes": 0,
+  "memory_observation": {
+    "physical_memory_bytes": 17179869184,
+    "effective_memory_bytes": 17179869184,
+    "available_memory_bytes": 5274861568,
+    "swap_free_bytes": null,
+    "source": "macos_free_plus_inactive_estimate",
+    "platform_limits": []
+  },
+  "free_disk_bytes": 56934400000,
+  "active_process_count": 0,
+  "requested_action": "stop_and_checkpoint",
+  "exit_code": 0,
+  "manager_exit_code": 0,
+  "cleanup_remaining": [],
+  "error": "",
+  "privacy": "Host name and absolute paths omitted. Process identifiers, budgets, exit and memory measurements retained."
+}
