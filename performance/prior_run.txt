@@ -1,0 +1,15 @@
+Julia 1.13.5 | apple-m4 | Darwin aarch64 | Julia threads 1,0 | BLAS 1
+2 warm-up and 21 measured rounds, Xoshiro base 20261216, state/array cap 67108864
+All 4096 normalized sets of diameter at most 12 agree (211 tiles).
+Completed Aprime (63 calls).
+Completed Eplus (63 calls).
+Completed Eminus (63 calls).
+Completed gaps900 (42 calls).
+Completed gaps27k (42 calls).
+Completed rand900 (42 calls).
+Completed rand27k (21 calls).
+Completed wide12 (42 calls).
+Completed wide20 (42 calls).
+Completed wide2000 (21 calls).
+Generated 21 medians from 441 recorded calls, 9 cap exclusions, 10 table rows.
+Peak process RSS (bytes): 1586954240

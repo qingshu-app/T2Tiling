@@ -1,17 +1,17 @@
 # Reproducing the measurements
 
-[T2Tiling](../README.md) · [中文测速说明](README_zh.md) · [Table 1 rows](paper-rows.tex)
+[T2Tiling](../README.md) · [中文测速说明](README_zh.md) · [Table 1 rows](paper-rows.tex) · [Table 2 rows](prior_rows.tex)
 
-To check the archived data for Table 1 and the indexing in Proposition 6.1, run the first command from the directory containing `tile.jl`. Use the second command for a fresh run of the full suite.
+To check both archived tables and the indexing in Proposition 6.1, run the first command from the directory containing `tile.jl`. Use the second command for a fresh run of the full suite.
 
 ```sh
 julia --startup-file=no --threads=4,0 reproduce.jl --check
 julia --startup-file=no --threads=4,0 reproduce.jl new-run
 ```
 
-For a fresh run, choose a directory that does not exist. To time just one workload, run `benchmark_large.jl my-run` or `benchmark_big.jl my-run` with the same Julia flags. Each refuses to replace its own CSVs. The short `benchmark.jl` example prints its results to standard output. `reproduce.jl --check` checks the enclosed files in a temporary directory without timing new calls.
+For a fresh run, choose a directory that does not exist. To time one Table 1 workload, run `benchmark_large.jl my-run` or `benchmark_big.jl my-run` with the same Julia flags. Each refuses to replace its own CSVs. The short `benchmark.jl` example prints its results to standard output. `reproduce.jl --check` checks the enclosed files in a temporary directory without timing new calls.
 
-## Measurement protocol
+## Table 1 · Measurement protocol
 
 The recorded run used Apple M4, 16 GiB, 64-bit Julia 1.13.5 on Darwin, four default workers and zero interactive threads. Each benchmark ran separately. Serial means `parallel=false` within the same process. Auto lets the code select up to four workers. In particular, the 60-element inputs are processed serially in auto mode.
 
@@ -51,8 +51,36 @@ The input consists of two blocks of 30 integers separated by a translation of 15
 | `scan_p2` | Search at p = 2 with direct remainders at consecutive levels | 9.51 ms |
 | `membership` | One query, averaged within each batch of 1,000 | 0.68 µs |
 
-## Cross-checks
+## Table 1 · Cross-checks
 
 [Statistics and index audit](verification.txt) · [Paper rows](paper-rows.tex) · [Basic timings](basic_run.txt)
 
 The small example uses m·i² + i with three warm-ups and 21 calls per mode. `verify_results.jl` independently recomputes every group count, stage and quartile from the two raw CSVs and emits the table body. `test/slots.jl` uses synthetic marked exponents 1,3,…,2e−1. It compares mixed-radix decoding against direct factor-by-factor expansion on 4,101 cardinalities. It checks the indexing rule of Proposition 6.1, independently of the program's scheduler.
+
+## Table 2 · Serial comparison (Section 7.4)
+
+[Raw calls](prior_samples.csv) · [Summary](prior_summary.csv) · [Table rows](prior_rows.tex) · [Run log](prior_run.txt)
+
+From the repository root, the first command checks Table 2 and the second provides an independent cross-check. Both are included in `reproduce.jl --check`. The third command collects a new run in a fresh directory.
+
+```sh
+julia --startup-file=no --threads=1,0 benchmark_prior.jl --check
+julia --startup-file=no --threads=1,0 audit_table.jl
+julia --startup-file=no --threads=1,0 benchmark_prior.jl my-run
+```
+
+[The comparison script](../benchmark_prior.jl) specifies ten sorted sets. The `gaps` and `random` rows use the first inputs of sizes 900 and 27,000 from the original generators. The `wide+` rows use h = 12, 20 and 2000. These are separate measurements from Table 1, with one Julia computation thread, zero interactive threads and one BLAS thread. The machine and Julia version are the same.
+
+Each row uses two warm-up rounds followed by 21 measured rounds. Each round shuffles the eligible methods with Xoshiro seeded once per row by 20261216 + 100i + m, where i starts at 1. Each timed call includes a private input copy, normalization, allocations and usual garbage collection. Input generation, scheduling, checks and file I/O are outside the interval.
+
+| Method | Implementation | Per-array limit |
+| --- | --- | --- |
+| Window | Search the Section 7.2 graph from state zero, then in increasing order. Stop at the first cycle. | 2^26 timestamps of 32 bits each (256 MiB) |
+| Division | Fold the mask and divide by the required monic cyclotomic polynomials using checked coefficient arithmetic. | 2^26 signed 64-bit coefficients (512 MiB) |
+| Residues | Call `check_tiling(A; parallel=false)` and read the verdict. | Neither array is used |
+
+Seven window searches and two divisions exceed the specified limits. A dash marks a skipped timing. It implies neither a negative verdict nor a timeout. The run log reports peak memory for the entire process separately.
+
+The raw CSV contains 441 calls in chronological order. Times are integer nanoseconds. The summary records input hashes, outcomes, omission reasons and quartiles at ranks 6, 11 and 16. Divide each median by 1,000,000 and round to four decimal places for the table in milliseconds. The 21 medians describe repeated calls on fixed inputs.
+
+The check verifies agreement on 4,096 small sets, checks call order and regenerates the summary and table. [The independent audit](../audit_table.jl) compares four inputs with the original generators and recorded seeds. It also checks the medians, the nine dashes and the two examples of diameter 26. It uses sorted residue multisets to verify the two omitted divisions.
