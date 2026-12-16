@@ -1,9 +1,9 @@
 # Run each workload in a fresh Julia process. Only standard libraries are used.
-function execute(log,script,args...; bounds=false)
+function execute(log,script,args...; bounds=false, threads="4,0")
     cmd = Base.julia_cmd()
     file = joinpath(@__DIR__, script)
     options = bounds ? ["--check-bounds=yes"] : String[]
-    call = addenv(`$(cmd) --startup-file=no --history-file=no --threads=4,0 $options $file $args`,
+    call = addenv(`$(cmd) --startup-file=no --history-file=no --threads=$threads $options $file $args`,
                   "OPENBLAS_NUM_THREADS"=>"1")
     println("Running ",script)
     flush(stdout)
@@ -25,7 +25,9 @@ function main(args)
             @assert read(joinpath(dir,"paper-rows.tex")) ==
                 read(joinpath(@__DIR__,"performance","paper-rows.tex"))
             execute(joinpath(dir,"slots.txt"),"test/slots.jl")
-            println("Bundled summaries and paper rows verified.")
+            execute(joinpath(dir,"comparison.txt"),"benchmark_prior.jl","--check"; threads="1,0")
+            execute(joinpath(dir,"audit.txt"),"audit_table.jl"; threads="1,0")
+            println("Verified the archived data and LaTeX rows for Tables 1 and 2.")
         end
         return
     end
@@ -39,6 +41,7 @@ function main(args)
     execute(joinpath(dir,"run.txt"),"benchmark_large.jl",dir)
     execute(joinpath(dir,"big_run.txt"),"benchmark_big.jl",dir)
     execute(joinpath(dir,"verification.txt"),"verify_results.jl",dir)
+    execute(joinpath(dir,"prior_run.txt"),"benchmark_prior.jl",joinpath(dir,"comparison"); threads="1,0")
     println("Results written to ",dir)
 end
 main(ARGS)

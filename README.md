@@ -2,9 +2,14 @@
 
 T2Tiling decides whether a finite nonempty set tiles the integers or a specified cyclic group by translation. It uses exact integer arithmetic. For a tile, it computes the least attainable integer period and lets you query a complement without listing it.
 
-This is the Julia implementation for *Testing integer tilings by counting residues* (manuscript v9).
+This repository accompanies *Testing integer tilings by counting residues* (manuscript v11). It includes both timing experiments. The decision code in [`tile.jl`](tile.jl) is unchanged from [v9](https://github.com/qingshu-app/T2Tiling/releases/tag/v9).
 
-[中文说明](README_zh.md) · [中文使用手册 (PDF)](docs/T2Tiling_zh.pdf) · [Benchmark protocol](performance/README.md) · [English supplementary archive](https://github.com/qingshu-app/T2Tiling/releases/download/v9/T2Tiling.zip)
+[中文说明](README_zh.md) · [中文使用手册（v9，PDF）](docs/T2Tiling_zh.pdf) · [Benchmark protocol](performance/README.md) · [v11 release](https://github.com/qingshu-app/T2Tiling/releases/tag/v11)
+
+| Paper | Data in this repository | Supplement |
+| --- | --- | --- |
+| Table 1, Section 7.3 · Input order, parallelism and wide integers | [Machine integers](performance/samples.csv) · [Wide integers](performance/big_samples.csv) · [Table rows](performance/paper-rows.tex) | [T2Tiling.zip](https://github.com/qingshu-app/T2Tiling/releases/download/v11/T2Tiling.zip) |
+| Table 2, Section 7.4 · Window search, polynomial division and residue counting | [Individual calls](performance/prior_samples.csv) · [Summary](performance/prior_summary.csv) · [Table rows](performance/prior_rows.tex) | [T2Tiling-comparison.zip](https://github.com/qingshu-app/T2Tiling/releases/download/v11/T2Tiling-comparison.zip) |
 
 ## Try two sets with the same prime-power orders
 
@@ -84,11 +89,16 @@ r = check_tiling(A)
 
 | Task | Command from the repository root |
 | --- | --- |
-| Verify Table 1 and the indexing in Proposition 6.1 using the archived data | `julia --startup-file=no --threads=4,0 reproduce.jl --check` |
+| Verify both tables and the indexing in Proposition 6.1 | `julia --startup-file=no --threads=4,0 reproduce.jl --check` |
+| Check Table 2 only | `julia --startup-file=no --threads=1,0 benchmark_prior.jl --check` |
 | Run the decision and complement tests in Section 7.2 | `julia --startup-file=no --threads=4,0 --check-bounds=yes test/runtests.jl` |
 | Run the tests and collect fresh measurements in a new directory | `julia --startup-file=no --threads=4,0 reproduce.jl new-run` |
 
-The first command checks 3,808 [machine-integer records](performance/samples.csv) and 924 [wide-integer records](performance/big_samples.csv), regenerates the [12 table rows](performance/paper-rows.tex) and runs [the indexing check](test/slots.jl). It does no timing. The last command runs each workload in a fresh process. Choose a directory that does not yet exist. Times depend on hardware and load.
+The first command checks the 3,808 machine-integer and 924 wide-integer records for Table 1 and runs [the indexing check](test/slots.jl). For Table 2 it starts a separate one-thread process to check all 441 recorded calls. [An independent script](audit_table.jl) checks the four shared inputs, 21 medians and nine omissions. Both checks compare the regenerated LaTeX rows with the archived files. Neither command times new calls.
+
+For a fresh run, choose a directory that does not yet exist. The last command saves the Table 1 results there and the Table 2 data in `new-run/comparison/`. Times depend on hardware and load.
+
+**Using the two release attachments instead of the source tree.** Each ZIP contains its own instructions. The original `T2Tiling.zip` checks Table 1 only. To check Table 2, run the second command above inside `T2Tiling-comparison`. Extract both archives side by side to run `julia --startup-file=no --threads=1,0 audit_table.jl ../T2Tiling` from that same directory.
 
 The [test log](test-results.txt) records 25,470 passing assertions. The shortest-cycle oracle found 211 tiles among 4,096 normalized integer sets. The cyclic exact-cover oracle found 520 among 8,178 nonempty subsets. [The indexing audit](performance/verification.txt) compares order, modulus and signed weight for 125,844 terms. These finite checks complement the proofs in the paper.
 

@@ -1,8 +1,15 @@
 # T2Tiling · 有限整数集的平移密铺判定
 
-[English](README.md) · [中文使用手册（PDF）](docs/T2Tiling_zh.pdf) · [测速方法与数据](performance/README_zh.md) · [论文英文补充包](https://github.com/qingshu-app/T2Tiling/releases/download/v9/T2Tiling.zip)
+[English](README.md) · [中文使用手册（v9，PDF）](docs/T2Tiling_zh.pdf) · [测速方法与数据](performance/README_zh.md) · [v11 发布页](https://github.com/qingshu-app/T2Tiling/releases/tag/v11)
 
-这是论文 *Testing integer tilings by counting residues*（v9）的配套 Julia 程序。给定非空有限整数集 A，程序判断是否存在平移集 T，使每个整数都能唯一地写成 a + t，其中 a 属于 A，t 属于 T。加上 `--mod M` 可判定模 M 的循环群中的密铺。所有判定均用精确整数运算。
+这是论文 *Testing integer tilings by counting residues*（v11）的配套 Julia 程序。给定非空有限整数集 A，程序判断是否存在平移集 T，使每个整数都能唯一地写成 a + t，其中 a 属于 A，t 属于 T。加上 `--mod M` 可判定模 M 的循环群中的密铺。所有判定均用精确整数运算。
+
+v11 增加了三种算法的单线程对照实验。判定程序 [`tile.jl`](tile.jl) 与 [v9](https://github.com/qingshu-app/T2Tiling/releases/tag/v9) 逐字节一致，原有手册中的用法仍适用。
+
+| 论文位置 | 仓库内的数据 | 论文附件 |
+| --- | --- | --- |
+| 第 7.3 节表 1 · 输入顺序、并行和大整数 | [机器整数](performance/samples.csv) · [大整数](performance/big_samples.csv) · [表格行](performance/paper-rows.tex) | [T2Tiling.zip](https://github.com/qingshu-app/T2Tiling/releases/download/v11/T2Tiling.zip) |
+| 第 7.4 节表 2 · 窗口搜索、多项式除法和余数计数 | [逐次计时](performance/prior_samples.csv) · [统计汇总](performance/prior_summary.csv) · [表格行](performance/prior_rows.tex) | [T2Tiling-comparison.zip](https://github.com/qingshu-app/T2Tiling/releases/download/v11/T2Tiling-comparison.zip) |
 
 ## 比较两个素数幂阶相同的集合
 
@@ -80,11 +87,16 @@ r = check_tiling(A)
 
 | 目的 | 在程序根目录运行 |
 | --- | --- |
-| 用原始数据核对表 1，并检查命题 6.1 的编号规则 | `julia --startup-file=no --threads=4,0 reproduce.jl --check` |
+| 核对两张表与命题 6.1 的编号规则 | `julia --startup-file=no --threads=4,0 reproduce.jl --check` |
+| 单独核对表 2 | `julia --startup-file=no --threads=1,0 benchmark_prior.jl --check` |
 | 运行第 7.2 节的判定与补集测试 | `julia --startup-file=no --threads=4,0 --check-bounds=yes test/runtests.jl` |
 | 运行全套测试并在新目录内重新测速 | `julia --startup-file=no --threads=4,0 reproduce.jl new-run` |
 
-第一条命令从 3,808 条[机器整数记录](performance/samples.csv)和 924 条[大整数记录](performance/big_samples.csv)复算统计量，重新生成并逐字节核对[表 1 的 12 行数据](performance/paper-rows.tex)，随后检查编号规则。此命令不重新测速。最后一条命令会为每项任务启动独立进程，请指定一个尚不存在的目录。耗时随硬件与系统负载变化。
+第一条命令先核对表 1 的 3,808 条机器整数记录、924 条大整数记录和命题 6.1 的编号规则，再启动独立的单线程进程，检查表 2 的 441 条计时记录。[独立复核脚本](audit_table.jl) 另查四组共用输入、21 个中位数和九处省略。两张表都要从原始记录重新生成，和存档的 LaTeX 表格行逐字节比对。前两条命令均不重新测速。
+
+如需重新测速，请为最后一条命令指定一个尚不存在的目录。表 1 的结果写入 `new-run/`，表 2 的数据写入 `new-run/comparison/`。耗时随硬件与系统负载变化。
+
+**使用发布页的两份附件时**，请按各自的说明运行。原始 `T2Tiling.zip` 中的脚本只核对表 1。表 2 请在 `T2Tiling-comparison` 目录内运行上面的第二条命令。将两个压缩包解压到同一父目录后，还可在该目录内运行 `julia --startup-file=no --threads=1,0 audit_table.jl ../T2Tiling` 交叉核对。
 
 [本机测试日志](test-results.txt)记录了 25,470 条通过的断言。独立最短环搜索在 4,096 个归一化整数集中找到 211 个密铺集，独立精确覆盖搜索在 8,178 个循环群非空子集中找到 520 个密铺集。[另一个脚本](test/slots.jl)对 125,844 个求和项的阶、模数和带符号权重作了对照。有限检查只覆盖所列范围。
 
