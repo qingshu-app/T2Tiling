@@ -1,1 +1,0 @@
-Run the exact integer and cyclic tiling tests with four Julia workers. Reproduce the v5 comparison for complete residues, random and sparse sets, mixed-order failures, coprime large-diameter cases and complement queries. Check the raw timing summaries.
