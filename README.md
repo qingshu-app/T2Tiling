@@ -1,22 +1,20 @@
 # T2Tiling
 
-Decide whether a finite nonempty set of integers tiles the integers by translation, or tiles a specified cyclic group. The program uses exact integer arithmetic. It accompanies *Testing integer tilings by counting residues*, revision 5.
+T2Tiling decides whether a finite nonempty set tiles the integers or a specified cyclic group by translation. It uses exact integer arithmetic. For a tile, it computes the least attainable integer period and lets you query a complement without listing it.
 
-[中文说明](README_zh.md) · [中文使用手册](docs/T2Tiling_使用手册_v4.pdf) · [Benchmark protocol](performance/README.md)
+This is the Julia implementation for *Testing integer tilings by counting residues* (manuscript v9).
 
-## Quick start
+[中文说明](README_zh.md) · [中文使用手册 (PDF)](docs/T2Tiling_zh.pdf) · [Benchmark protocol](performance/README.md) · [English supplementary archive](https://github.com/qingshu-app/T2Tiling/releases/download/v9/T2Tiling.zip)
 
-Use a 64-bit Julia installation. The measurements below used Julia 1.13.5. The decision code uses Julia Base and the tests and benchmarks use only standard libraries. Run the commands from the folder containing `tile.jl`.
+## Try two sets with the same prime-power orders
+
+Run the commands from the directory containing [`tile.jl`](tile.jl) with a 64-bit Julia installation. The tests and measurements used Julia 1.13.5. The decision routine uses Julia Base, and the tests and benchmarks require only standard libraries.
 
 ```sh
-julia --threads=4,0 tile.jl 0 1 2 12 13 14
 julia --threads=4,0 tile.jl --complement 0 1 2 12 13 14
 julia --threads=4,0 tile.jl --details 0 1 2 4 5 6
 julia --threads=4,0 tile.jl --mod 36 --details --file examples/positive.txt
-julia --threads=4,0 tile.jl --batch examples/batch.txt
 ```
-
-The first call prints `YES`. The next three print
 
 ```text
 YES | m=6 | S={3,8} | N=24 | B_size=4 | B={0,3,9,18}
@@ -24,13 +22,24 @@ NO | m=6 | S={3,8} | failed=T2 | d=24 | R=18
 NO | m=6 | M=36 | S={3,8} | N=24 | failed=period
 ```
 
-`T1` means that a required count of prime-power factors was missed. `T2` reports a failing mixed order `d` and its nonzero integer sum `R`. `period` means that the set of representatives tiles the integers but its least attainable period `N` does not divide the requested modulus.
+The first two sets have the same prime-power orders, 3 and 8. The test at order 24 separates them. The first set tiles with period 24 and shifts 0, 3, 9 and 18. The second fails the mixed-order test (`T2`) with sum 18. The third command asks about the first set modulo 36. It fails because 24 does not divide 36 (`period`). A failure at `T1` means that a prime has too few successful levels.
 
-### Input order and files
+## Input order and files
+
+Omit the output options for just `YES` or `NO`. For several sets, try the [batch example](examples/batch.txt).
+
+```sh
+julia --threads=4,0 tile.jl --batch examples/batch.txt
+julia --threads=4,0 tile.jl --help
+```
 
 Increasing, decreasing and shuffled input are all supported. Repetitions count once. In cyclic mode the program reduces modulo `M` before merging equal residues. The Julia API works on a private copy. See [the unsorted example](examples/unsorted.txt) for the same positive input in a different order.
 
-Use signed decimal integers separated by spaces or commas. Quote a surrounding pair of square brackets or braces in a shell. In files, `#` starts a comment. `--file` reads one set across lines, `--batch` reads one set per nonblank line and preserves the order of the results. Either accepts `-` for standard input. Decisions exit with status 0, including `NO`. Invalid input exits with status 2.
+Separate signed decimal integers by spaces or commas. Inputs may exceed 64 bits. Quote a surrounding pair of square brackets or braces in a shell. In files, `#` starts a comment. `--file` reads one set across lines, `--batch` reads one set per nonblank line and preserves the order of the results. Either accepts `-` for standard input. Decisions exit with status 0, including `NO`. Invalid input exits with status 2.
+
+## Prime-power search (Section 7.1)
+
+After translation and removal of the common factor, the program selects its search by the reduced diameter. For values that fit in a signed machine word it scans consecutive levels with direct remainders or a bit mask. For wider values it screens candidate levels using valuations, then checks the surviving levels by residue counts. Both searches use the stopping rule.
 
 ## Access a complement
 
@@ -58,15 +67,31 @@ julia --threads=4,0 tile.jl --shift-at 1 --is-shift -15 0 1 2 12 13 14
 
 On `NO` these options produce no query fields. On `YES` an out-of-range index is an input error. Batch queries apply to each positive row. Use `--help` for all options.
 
-## Reproduce the paper
+## A complement too large to enumerate
 
-```sh
-julia --startup-file=no --threads=4,0 reproduce.jl new-run
+In the `wide+` example of Section 7.3 the input has just 60 elements, but the complement has 2^1999 shifts per period. In the same Julia session, query two shifts and retrieve the last one in index order.
+
+```julia
+H = big(2)^2000
+A = vcat(big.(0:29), 15H .+ (0:29))
+r = check_tiling(A)
+@assert r.ok && r.period == 30H
+@assert is_shift(r, 15*(H-2)) && !is_shift(r, 15H)
+@assert is_shift(r, shift_at(r, div(H, 2)-1))
 ```
 
-Choose a new directory. This runs the tests, the mixed-radix indexing audit, the three benchmarks and the raw-data checks in separate Julia processes. The two timing CSV pairs and `paper-rows.tex` are written under that directory. Times depend on hardware and load.
+## Check the paper and reproduce the measurements
 
-To check only the bundled CSVs, the printed table and the indexing rule, run `julia --startup-file=no --threads=4,0 reproduce.jl --check`. To run only the decision tests, use `julia --startup-file=no --threads=4,0 --check-bounds=yes test/runtests.jl`.
+| Task | Command from the repository root |
+| --- | --- |
+| Verify Table 1 and the indexing in Proposition 6.1 using the archived data | `julia --startup-file=no --threads=4,0 reproduce.jl --check` |
+| Run the decision and complement tests in Section 7.2 | `julia --startup-file=no --threads=4,0 --check-bounds=yes test/runtests.jl` |
+| Run the tests and collect fresh measurements in a new directory | `julia --startup-file=no --threads=4,0 reproduce.jl new-run` |
+
+The first command checks 3,808 [machine-integer records](performance/samples.csv) and 924 [wide-integer records](performance/big_samples.csv), regenerates the [12 table rows](performance/paper-rows.tex) and runs [the indexing check](test/slots.jl). It does no timing. The last command runs each workload in a fresh process. Choose a directory that does not yet exist. Times depend on hardware and load.
 
 The [test log](test-results.txt) records 25,470 passing assertions. The shortest-cycle oracle found 211 tiles among 4,096 normalized integer sets. The cyclic exact-cover oracle found 520 among 8,178 nonempty subsets. [The indexing audit](performance/verification.txt) compares order, modulus and signed weight for 125,844 terms. These finite checks complement the proofs in the paper.
 
+## Acknowledgement
+
+As noted in the paper, ChatGPT assisted with the Julia implementation and computational checks.

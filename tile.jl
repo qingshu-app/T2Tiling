@@ -1,7 +1,7 @@
 #!/usr/bin/env julia
 """
 Exact translation tilings of the integers and finite cyclic groups.
-Companion to "Testing integer tilings by counting residues" (revision 5).
+Companion to "Testing integer tilings by counting residues".
 Only Julia Base is needed. The command-line front end is at the end of this file.
 """
 module T2Tiling
