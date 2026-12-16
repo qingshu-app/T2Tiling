@@ -1,0 +1,11 @@
+Julia 1.13.5 | apple-m4 | Darwin aarch64
+Default threads = 4, interactive threads = 0
+A = [m*i^2+i for i in 0:m-1]. Each trial checks YES and N = m.
+Median of 21 calls per mode, after 3 warm-ups per mode.
+Includes input copy, normalization, T1, T2 and period computation.
+Excludes process startup, compilation, I/O, data generation and listing B.
+        m     serial_ms   threaded_ms    speedup   observed thread IDs
+    30030         1.349         0.688      1.96x   [1, 2, 3, 4]
+    55440         4.050         1.629      2.49x   [1, 2, 3, 4]
+   262144         1.982         1.621      1.22x   [1, 2, 3, 4]
+Peak process RSS (bytes): 370327552

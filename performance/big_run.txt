@@ -1,0 +1,49 @@
+Julia 1.13.5 | apple-m4 | Darwin aarch64 | threads 4,0
+m=60, gcd=1, H=2^b, A=[0,29] union (cH + [0,29]). Seed 20261215
+Two warm-ups. Median of 21 measurements. Membership batches alternate 1000 queries.
+scan_p2 and filter_p2 are level-search timings only. Check complete decisions separately.
+ 100 15   sorted_serial        0.106166 ms    ok
+ 100 15   sorted_auto          0.105709 ms    ok
+ 100 15   shuffled_serial      0.107583 ms    ok
+ 100 15   shuffled_auto        0.109542 ms    ok
+ 100 15   filter_p2            0.027375 ms    ok
+ 100 15   membership           0.000448 ms    ok
+ 100 15   scan_p2              0.267333 ms    ok
+ 100  1   sorted_serial        0.079209 ms    T2
+ 100  1   sorted_auto          0.079583 ms    T2
+ 100  1   shuffled_serial      0.079917 ms    T2
+ 100  1   shuffled_auto        0.080250 ms    T2
+ 500 15   sorted_serial        0.119916 ms    ok
+ 500 15   sorted_auto          0.118209 ms    ok
+ 500 15   shuffled_serial      0.117541 ms    ok
+ 500 15   shuffled_auto        0.120458 ms    ok
+ 500 15   filter_p2            0.029667 ms    ok
+ 500 15   membership           0.000504 ms    ok
+ 500 15   scan_p2              1.699875 ms    ok
+ 500  1   sorted_serial        0.087792 ms    T2
+ 500  1   sorted_auto          0.087333 ms    T2
+ 500  1   shuffled_serial      0.088583 ms    T2
+ 500  1   shuffled_auto        0.088208 ms    T2
+1000 15   sorted_serial        0.128458 ms    ok
+1000 15   sorted_auto          0.127125 ms    ok
+1000 15   shuffled_serial      0.132792 ms    ok
+1000 15   shuffled_auto        0.129042 ms    ok
+1000 15   filter_p2            0.034541 ms    ok
+1000 15   scan_p2              3.760750 ms    ok
+1000 15   membership           0.000561 ms    ok
+1000  1   sorted_serial        0.099917 ms    T2
+1000  1   sorted_auto          0.099250 ms    T2
+1000  1   shuffled_serial      0.101958 ms    T2
+1000  1   shuffled_auto        0.100583 ms    T2
+2000 15   sorted_serial        0.157041 ms    ok
+2000 15   sorted_auto          0.153583 ms    ok
+2000 15   shuffled_serial      0.155583 ms    ok
+2000 15   shuffled_auto        0.159834 ms    ok
+2000 15   membership           0.000681 ms    ok
+2000 15   filter_p2            0.043917 ms    ok
+2000 15   scan_p2              9.511625 ms    ok
+2000  1   sorted_serial        0.123542 ms    T2
+2000  1   sorted_auto          0.123625 ms    T2
+2000  1   shuffled_serial      0.126250 ms    T2
+2000  1   shuffled_auto        0.124916 ms    T2
+Peak process RSS (bytes): 515014656

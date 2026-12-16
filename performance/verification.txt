@@ -1,0 +1,6 @@
+Running verify_results.jl
+samples.csv: 3808 timed records, 80 groups verified.
+big_samples.csv: 924 timed records, 44 groups verified.
+Running test/slots.jl
+Mixed-radix slot audit: 4101 cardinalities, 125844 nonempty slots. All orders, moduli and signed weights agree.
+Bundled summaries and paper rows verified.
