@@ -1,0 +1,8 @@
+Julia 1.13.5 | Darwin aarch64 | apple-m4
+Default threads = 4, interactive threads = 0
+Z: 4096 normalized sets, 211 tiles. Checked shortest periods and orders.
+Z/MZ: 8178 nonempty sets, 520 tiles. Checked complements by direct addition.
+Observed test-kernel thread IDs: [1, 2, 3, 4]
+Test Summary: |  Pass  Total  Time
+T2Tiling      | 25470  25470  0.6s
+Peak process RSS (bytes): 622313472
